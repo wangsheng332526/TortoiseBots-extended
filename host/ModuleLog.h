@@ -7,8 +7,8 @@
 //
 // Set TortoiseBots.LogLevel in tortoise_bots.conf:
 //   0 minimal  errors only
-//   1 basic    one-off startup, shutdown and diagnostic results
-//   2 detail   per-bot state transitions (default)
+//   1 basic    one-off startup, shutdown and diagnostic results (default)
+//   2 detail   per-bot state transitions
 //   3 debug    per-tick and per-packet traces
 //
 // Errors keep calling sLog.outError directly and are never gated.
@@ -49,7 +49,7 @@ public:
     }
 
 private:
-    std::atomic<uint8> m_level{ static_cast<uint8>(ModuleLogLevel::Detail) };
+    std::atomic<uint8> m_level{ static_cast<uint8>(ModuleLogLevel::Basic) };
 };
 
 } // namespace TortoiseBots

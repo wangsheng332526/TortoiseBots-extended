@@ -30,7 +30,7 @@ The MSVC Release build reports C4715 in `OrderSearchShows`. Preserve the existin
 | --- | --- |
 | Preserve coordinates on navmesh lookup failure (T-imothy `7c3405b4`). | `ai/playerbot/WorldPosition.cpp:1673` asserts on a missing navmesh query and writes the nearest point before checking success. Limit the fix to rejecting failed lookups. Preserve successful results, path selection, and retry timing. Verify that missing queries, invalid polygons, and failed or non-finite results leave the input unchanged. |
 | Verify AI value-cache ownership (T-imothy `7c3405b4`). | Trace callers of `ClearExpiredValues()` in `runtime/PlayerbotRuntimeFacade.cpp:297` and the manager's spatial prewarm batch joins. This is a source review only. Any follow-up must preserve cache freshness, update cadence, and parallelism and show no regression in bot response time. |
-| Align the module log-level documentation with the intended default. | The working tree ships `TortoiseBots.LogLevel = 1` in `conf/tortoise_bots.conf.dist`, while `host/ModuleLog.cpp` uses level 2 when the setting is absent. Confirm the intended default before aligning the template, comment, fallback, and configuration guide. |
+| Align the module log-level default (implemented). | The template, startup and missing-key defaults, and configuration guide use level 1 (Basic), as confirmed by the maintainer. |
 
 ### Issue: preserve responsive bot movement
 

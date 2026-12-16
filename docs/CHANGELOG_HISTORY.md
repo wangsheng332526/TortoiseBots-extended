@@ -8,6 +8,10 @@ tags: [changelog, history, imports]
 
 # TortoiseBots-Extended — Change & Import History
 
+## 2026-12-16 - Basic module logging by default
+
+- The configuration template and runtime fallback use log level 1 (Basic). Explicitly configured levels continue to apply.
+
 ## 2026-12-16 - Guild order search fallback
 
 - Guild order search rejects an unrecognized order type with a defined result. The existing Farm, Buy, Craft, and Enchant rules are preserved. The subsequent VMaNGOS Release x64 build linked both executables without this C4715 warning. Both deployed binaries passed the version check.

@@ -34,7 +34,7 @@ Most settings load once at startup and need a full server restart. `.reload conf
 
 - Run leader keys: `AiPlayerbot.DungeonSelfClear`, the `AiPlayerbot.DungeonRun*` keys, and the `AiPlayerbot.BotLfg*` keys.
 - Dashboard keys: `AiPlayerbot.ObservabilityRaids`, `AiPlayerbot.ObservabilityRealtime` and its sub-keys.
-- `TortoiseBots.LogLevel` in `modules/tortoise_bots.conf`.
+- `TortoiseBots.LogLevel` in `modules/tortoise_bots.conf` defaults to `1` (Basic).
 
 Everything else needs a restart. `.reload config` never starts a pool reset.
 

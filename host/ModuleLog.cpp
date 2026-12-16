@@ -13,7 +13,7 @@ ModuleLog& ModuleLog::Instance()
 void ModuleLog::ApplyConfig()
 {
     int32 configured = sConfig.GetIntDefault("TortoiseBots.LogLevel",
-        static_cast<int32>(ModuleLogLevel::Detail));
+        static_cast<int32>(ModuleLogLevel::Basic));
 
     if (configured < static_cast<int32>(ModuleLogLevel::Minimal))
         configured = static_cast<int32>(ModuleLogLevel::Minimal);

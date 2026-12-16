@@ -19,7 +19,7 @@ The native module has its own independent logging system. This allows administra
 
 | Setting | Default | What it does |
 | :--- | :---: | :--- |
-| [`TortoiseBots.LogLevel`](#tortoisebotsloglevel) | `2` (Detail) | Sets module logging verbosity independently of the core server log level. |
+| [`TortoiseBots.LogLevel`](#tortoisebotsloglevel) | `1` (Basic) | Sets module logging verbosity independently of the core server log level. |
 | [`AiPlayerbot.AllowedLogFiles`](#aiplayerbotallowedlogfiles) | `bot_events.csv,deaths.csv` | Comma-separated list of structured diagnostic CSV files enabled for writing. |
 | [`AiPlayerbot.RaidBossDiagnostics`](#aiplayerbotraidbossdiagnostics) | `0` | Opt-in raid boss threat snapshots, spell-hit observations and bot speed-change acks in `bot_events.csv`. |
 | [`AiPlayerbot.LogRetentionDays`](#aiplayerbotlogretentiondays) | `3` | Days to keep compressed historical CSV logs before automatic deletion. |
@@ -55,7 +55,7 @@ The native module has its own independent logging system. This allows administra
 
 ### `TortoiseBots.LogLevel`
 Controls module logging verbosity in `modules/tortoise_bots.conf`.
-**Default:** `2` (Detail) · **Values:** `0` Minimal, `1` Basic, `2` Detail, `3` Debug · **Restart:** not needed (`.reload config` applies live)
+**Default:** `1` (Basic) · **Values:** `0` Minimal, `1` Basic, `2` Detail, `3` Debug · **Restart:** not needed (`.reload config` applies live)
 
 <details>
 <summary>How it works in detail</summary>
@@ -64,7 +64,7 @@ This setting lives in `modules/tortoise_bots.conf` and governs logging output fo
 
 - `0` (Minimal): Logs fatal errors and critical issues only.
 - `1` (Basic): Logs startup and shutdown events, diagnostic test results, and periodic `BOTPERF` performance lines.
-- `2` (Detail): Default level. Logs per-bot state transitions, logins, logouts, party joins, auction postings, and battleground queue movements.
+- `2` (Detail): Logs per-bot state transitions, logins, logouts, party joins, auction postings, and battleground queue movements.
 - `3` (Debug): Logs high-volume per-tick evaluations and network packet traces. Intended for short diagnostic sessions.
 
 Errors are always logged regardless of this level. This setting is re-read dynamically when running `.reload config` in the server console, allowing log levels to be adjusted without restarting the world server.
