@@ -158,6 +158,11 @@ void PlayerbotFactory::PruneDuplicateEquipRows()
 
     uint32 guid = bot->GetGUIDLow();
     std::string const& worldDb = WorldDatabaseName();
+#ifdef TORTOISEBOTS_VMANGOS_HOST
+    CharacterDatabase.BeginTransaction(guid);
+#else
+    CharacterDatabase.BeginTransaction();
+#endif
     if (!worldDb.empty())
     {
         CharacterDatabase.PExecute(
@@ -180,13 +185,20 @@ void PlayerbotFactory::PruneDuplicateEquipRows()
     }
     CharacterDatabase.PExecute(
 #ifdef TORTOISEBOTS_VMANGOS_HOST
-        "DELETE ii FROM item_instance ii LEFT JOIN character_inventory ci ON ci.item_guid = ii.guid "
-        "WHERE ci.item_guid IS NULL AND ii.owner_guid = %u",
+        "DELETE ii FROM item_instance ii "
+        "LEFT JOIN character_inventory ci ON ci.item_guid = ii.guid "
+        "LEFT JOIN mail_items mi ON mi.item_guid = ii.guid "
+        "LEFT JOIN auction a ON a.item_guid = ii.guid "
+        "WHERE ci.item_guid IS NULL AND mi.item_guid IS NULL AND a.item_guid IS NULL AND ii.owner_guid = %u",
 #else
-        "DELETE ii FROM item_instance ii LEFT JOIN character_inventory ci ON ci.item = ii.guid "
-        "WHERE ci.item IS NULL AND ii.owner_guid = %u",
+        "DELETE ii FROM item_instance ii "
+        "LEFT JOIN character_inventory ci ON ci.item = ii.guid "
+        "LEFT JOIN mail_items mi ON mi.item_guid = ii.guid "
+        "LEFT JOIN auction a ON a.itemguid = ii.guid "
+        "WHERE ci.item IS NULL AND mi.item_guid IS NULL AND a.itemguid IS NULL AND ii.owner_guid = %u",
 #endif
         guid);
+    CharacterDatabase.CommitTransaction();
 }
 
 // Issue #473: incremental-only re-gear of an owned bot at its level within
