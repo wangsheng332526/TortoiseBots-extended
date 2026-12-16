@@ -8,6 +8,47 @@ tags: [plans, roadmap, performance, bugfixes]
 
 # TortoiseBots-Extended — Master Implementation & Remediation Plans
 
+## PlayerBots donor audit
+
+**Status** - All three Antigravity reviews are complete. Findings are based on source review. Implementation proposals are pending maintainer review. [Turtle VMaNGOS port contract](developers/vmangos-port-issue.md) | [Change and commit history](CHANGELOG_HISTORY.md)
+
+| Reviewer | Donor snapshot | Module boundary |
+| --- | --- | --- |
+| Agy1 | `tortoise-wow-T-imothy-playerbots` at `0fb4d7c38d82c738bfc92ce75188d37e36632cc9` | `modules/mod-playerbots` |
+| Agy2 | `twow-playerbots-Shyalya` at `deada5f33018d2bbddf21d07601e89c5469a5dcd` | `modules/mod-playerbots` |
+| Agy3 | `vmangos-ileboi-playerbots` at `27fad4e8088993bf925ed69b300255a5656302d5` | `src/game/PlayerBots` |
+
+Target baseline is `vmangos-bots` at `c0f7fc690` plus the current working tree. Pending work includes stability, configuration, and targeted combat and movement improvements. Preserve reaction timing, update cadence, combat priorities, explicit orders, and effective existing tactics.
+
+### Issue: missing result for an unknown guild order type
+
+The MSVC Release build reports C4715 in `OrderSearchShows`. Preserve the existing rules for Farm, Buy, Craft, and Enchant. Return false for any other value so the search has a defined result. The source fix was compiled, linked and deployed in the VMaNGOS Release x64 rebuild. The previous warning was absent.
+
+### Pending stability and configuration review
+
+| Proposal | Target evidence and acceptance |
+| --- | --- |
+| Preserve coordinates on navmesh lookup failure (T-imothy `7c3405b4`). | `ai/playerbot/WorldPosition.cpp:1673` asserts on a missing navmesh query and writes the nearest point before checking success. Limit the fix to rejecting failed lookups. Preserve successful results, path selection, and retry timing. Verify that missing queries, invalid polygons, and failed or non-finite results leave the input unchanged. |
+| Verify AI value-cache ownership (T-imothy `7c3405b4`). | Trace callers of `ClearExpiredValues()` in `runtime/PlayerbotRuntimeFacade.cpp:297` and the manager's spatial prewarm batch joins. This is a source review only. Any follow-up must preserve cache freshness, update cadence, and parallelism and show no regression in bot response time. |
+| Align the module log-level documentation with the intended default. | The working tree ships `TortoiseBots.LogLevel = 1` in `conf/tortoise_bots.conf.dist`, while `host/ModuleLog.cpp` uses level 2 when the setting is absent. Confirm the intended default before aligning the template, comment, fallback, and configuration guide. |
+
+### Issue: preserve responsive bot movement
+
+An absent or failed navmesh lookup can corrupt the requested position, repeated chase evaluation can disturb pursuit, and taxi handoff can choose a flight master for the wrong departure node. The approved scope is the failure guard, same-target pursuit correction, and taxi departure validation. The three changes are implemented locally and source-reviewed. The VMaNGOS Release x64 build linked successfully and both repack executables passed CLI smoke checks. In-game verification is pending. Preserve decision cadence, action priorities and explicit orders. Verify the three behaviors independently before deploying the integrated repack build.
+
+### Pending combat and movement improvements
+
+| Priority | Proposal and donor commit | Acceptance |
+| --- | --- | --- |
+| First combat candidate | Stabilize pursuit of the same target at the same chase distance (ileboi `3df725109`). | Verify the angle convention at `ReachTargetActions.h:448,1069`. Reuse the active chase angle only while target and desired distance still match. Compare time to first movement and first melee action, visible jitter, and immediate retargeting. Keep charge, swim handoff, pack positioning, and intentional facing changes. |
+| High | Match the flight master to the selected departure node (Shyalya `9fa86b4d`). | Validate candidates in the existing `MovementAction::UseTaxi` handoff. Test hubs with several candidate NPCs, unknown nodes, route restrictions, and intentional taxi cheats. Measure time to departure. Keep lookup work within taxi handoff. |
+| Medium | Keep the approach point stable for stationary NPCs and objects (T-imothy `b68dddd3`). | Reuse the existing stable travel offset if it respects the current interaction range. Compare path rebuilds and time to interaction across repeated approaches. Preserve moving-target pursuit and recompute promptly when the target moves. |
+| Verify first | Check stopping coordinates aboard a moving transport (ileboi `3df725109`). | Confirm the stop-packet coordinate convention on both hosts and reproduce a desync before changing `PlayerbotAI::StopMoving`. Compare stopping on land and aboard boats or zeppelins. Preserve immediate stop and movement commands. |
+
+Compare each candidate against the current build under the same scenarios. Preserve first-action latency and immediate responses to new targets and orders. Keep the existing action priorities and update frequency.
+
+Record the issue, donor commit where applicable, and verification evidence for each accepted change. Compile and runtime verification remain subject to maintainer approval for this audit.
+
 > **Plan Policy:** All implementation, import, and remediation plans for `TortoiseBots-extended` are maintained in this single unified master file. **Never** create separate `.md` files for individual plans.
 > **Read-Only Reference Flag:** `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow core\tortoise-wow-original-dev` is strictly read-only — zero Turtle WoW custom spells, talents, items, or policies are altered.
 
@@ -20,7 +61,7 @@ tags: [plans, roadmap, performance, bugfixes]
 | **Stage B** — TortoiseBots Crash, BG & Gameplay Fixes | **DONE** | `TortoiseBots-extended` (Items 7–13) | Applied, built, and deployed (`c17d7661f`) |
 | **Stage C** — TortoiseBots Performance & Zero-Alloc | **DONE** | `TortoiseBots-extended` (Items 14–20) | Applied, built, and deployed (`c17d7661f`) |
 | **Stage D** — TortoiseBots Build Isolation & CMake Hygiene | **DONE** | `TortoiseBots-extended` (`C1`, `M8` DONE) | `C1` & `M8` fixed (`2026-12-16`) |
-| **Stage E** — ComfyCraft Audit Fixes & Backlog | **DONE** | `TortoiseBots-extended` (Items 23–26; Backlog 27) | Code, SQL, docs & preflight verified (`2026-12-15`) |
+| **Stage E** — ComfyCraft Audit Fixes | **DONE** | `TortoiseBots-extended` (Items 23–26) | Code, SQL, docs & preflight verified (`2026-12-15`) |
 
 ---
 
@@ -58,7 +99,7 @@ tags: [plans, roadmap, performance, bugfixes]
 
 ---
 
-## Stage E — ComfyCraft Audit Fixes & Backlog (`DONE`)
+## Stage E — ComfyCraft Audit Fixes (`DONE`)
 
 23. **Warrior Charge Movement Guard (`PlayerbotAI.h/.cpp`, `MovementActions.cpp`; donor `dbba0e7e657e11891a33fcd711b1d7519b9c7bae`):** Add `PlayerbotAI::IsCharging()` checking `!bot->IsStopped()` and active symbolic `CHARGE_MOTION_TYPE` (declared in both VMaNGOS and native Turtle `MotionMaster.h`), kept separate from `CanMove()` so `UpdateAI` does not call `StopMoving()`, guard `MoveTo2()`, `Follow()`, and `ChaseTo()` ahead of any path/spline/stop side effects, and preserve legacy `EFFECT_MOTION_TYPE` handling at the existing `ChaseTo()` `MoveChase` fallback.
 24. **Single-Target Harmful Damage/DoT Per-Effect Immunity (`PlayerbotAISpells.cpp`; donor `4ef215be823f93589d5a2b5ac6490891f30e5e22`):** Keep existing healing/non-damage per-effect checks, whole-spell `IsImmuneToDamage`/`IsImmuneToSpell` checks, and `GenericSpellActions.cpp` unchanged; extend per-effect `IsImmuneToSpellEffect` only for wholly immune single-target harmful direct-damage/DoT spells (excluding AoE/chain via `IsAreaOfEffectSpell()` and `EffectChainTarget > 1`, ignoring purely self-targeted `TARGET_UNIT_CASTER` effects, and honoring `effectMask`). Preserves partial-effect spells (e.g., Frostbolt on a snare-immune boss); note Serpent Sting on mechanicals is already covered by stock core whole-spell poison dispel immunity in `Unit::IsImmuneToSpell`.
@@ -66,4 +107,3 @@ tags: [plans, roadmap, performance, bugfixes]
 26. **Equipment candidates and wand policy (`RandomItemMgr.cpp`, `WandPolicy.h`; gear donor `f96226e`):**
     - **Verified & Fixed:** Exclude `ITEM_CLASS_ARMOR` + `ITEM_SUBCLASS_ARMOR_MISC` items with weapon `InventoryType` (`INVTYPE_WEAPON`, `INVTYPE_2HWEAPON`, `INVTYPE_WEAPONMAINHAND`, `INVTYPE_WEAPONOFFHAND`, e.g. item `7009`) in `IsRandomGearCandidate()`, `CanEquipItemNew()`, and persisted `BuildEquipCache()` load (using `sObjectMgr.GetItemPrototype(itemId)` so missing-prototype rows and deliberate `INVTYPE_HOLDABLE`/shields are preserved).
     - **Evaluated & Already Covered:** Reactive wand stop for urgent heals is already handled by `WandPolicy.h` (`HealerWandAllowed`, `StopWandAction`, `ShootSleepMs`) and `PriestStrategy` (`"wand blocks cast"` / `"healer wand not allowed"` at `ACTION_CRITICAL_HEAL + 4`).
-27. **Backlog (Out of Scope for Current Batch):** Optional large healer positioning and equipment/item cache architecture changes from donor remain deferred as future backlog items.

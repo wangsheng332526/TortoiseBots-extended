@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## Solo GM realm scope
+
+This workspace serves the maintainer's private solo GM realm with TortoiseBots. Apply the [project realm policy](../../AGENTS.md) to audits and maintenance. Skip commercial and multi-player-only work, player-fairness changes, and restrictions on intentional GM or PTR features. Preserve bot responsiveness and gameplay.
+
 **TortoiseBots** is an optional native PlayerBots module for **Tortoise WoW 1.18.1** (<https://gitlab.com/tortoisebots/TortoiseBots>). The core ([`tortoise-wow`](https://github.com/tortoise-wow/tortoise-wow) — "upstream", "core" and "core PR" mean this repo) must stay fully usable without it.
 
 It is a hobby project built for its owner and interested players: pragmatic, small, working changes beat ceremony.

@@ -51,6 +51,11 @@ namespace ai
         float stoodDist = 0.0f;
         uint32 lastExecuteMs = 0;
 
+        // Stable chase angle state for the current target and desired chase distance.
+        ObjectGuid chaseTargetGuid;
+        float chaseDesiredDistance = -1.0f;
+        float chaseStableAngle = 0.0f;
+
         // One BossReachHover row per bot per 5 s (see MoveIntoRangeUnderHover).
         uint32 lastHoverLogMs = 0;
         static uint32 const kHoverLogMs = 5000;
@@ -85,6 +90,37 @@ namespace ai
             context->GetValue<ObjectGuid>("explicit attack target")->Set(ObjectGuid());
             context->GetValue<Unit*>("current target")->Set(nullptr);
             bot->AttackStop();
+        }
+
+    protected:
+        // Reuse the active chase angle while chasing the same target at the
+        // same desired distance; otherwise compute the target-relative angle
+        // expected by ChaseTo/MoveChase.
+        float ResolveChaseAngle(Unit* target, float distance)
+        {
+            if (!target)
+                return 0.0f;
+
+            MotionMaster* mm = bot->GetMotionMaster();
+            if (mm && mm->GetCurrentMovementGeneratorType() == CHASE_MOTION_TYPE &&
+                sServerFacade.GetChaseTarget(bot) == target &&
+                chaseTargetGuid == target->getObjectGuid() &&
+                chaseDesiredDistance >= 0.0f &&
+                std::fabs(chaseDesiredDistance - distance) <= 1e-4f)
+            {
+                return chaseStableAngle;
+            }
+
+            float angle = target->GetAngle(bot) - target->GetOrientation();
+            while (angle > M_PI_F)
+                angle -= 2.0f * M_PI_F;
+            while (angle < -M_PI_F)
+                angle += 2.0f * M_PI_F;
+
+            chaseTargetGuid = target->getObjectGuid();
+            chaseDesiredDistance = distance;
+            chaseStableAngle = angle;
+            return angle;
         }
 
     public:
@@ -445,7 +481,7 @@ namespace ai
             if (MoveIntoRangeAlongPath(target, distance))
                 return true;
 
-            return ChaseTo(target, distance, bot->GetAngle(target));
+            return ChaseTo(target, distance, ResolveChaseAngle(target, distance));
         }
 
         // Inside a dungeon the core's chase generator refuses a destination
@@ -1066,7 +1102,7 @@ namespace ai
                     MoveTo(target->GetMapId(), target->getPositionX(), target->getPositionY(), groundZ,
                         false, false, false, false, "move_reach"))
                     return true;
-                return ChaseTo(target, distance, bot->GetAngle(target));
+                return ChaseTo(target, distance, ResolveChaseAngle(target, distance));
             }
 
             bool const inLos = bot->IsWithinLOSInMap(target, true);

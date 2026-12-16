@@ -565,11 +565,18 @@ bool MovementAction::UseTaxi(PlayerbotAI* ai, uint32 entry, bool needNpc)
     if (needNpc)
     {
         std::list<ObjectGuid> npcs = AI_VALUE(std::list<ObjectGuid>, "nearest npcs");
-        for (std::list<ObjectGuid>::iterator i = npcs.begin(); i != npcs.end(); i++)
+        for (ObjectGuid const& guid : npcs)
         {
-            unit = bot->GetNPCIfCanInteractWith(*i, UNIT_NPC_FLAG_FLIGHTMASTER);
-            if (unit)
-                break;
+            Creature* candidate = bot->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_FLIGHTMASTER);
+            if (!candidate)
+                continue;
+
+            if (sObjectMgr.GetNearestTaxiNode(candidate->GetPositionX(), candidate->GetPositionY(),
+                candidate->GetPositionZ(), candidate->GetMapId(), bot->GetTeam()) != tEntry->from)
+                continue;
+
+            unit = candidate;
+            break;
         }
 
         if (!unit)

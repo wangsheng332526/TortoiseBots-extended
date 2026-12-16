@@ -115,6 +115,7 @@ inline bool OrderSearchShows(OrderType type, OrderItemFacts const& item)
         case OrderType::Enchant:
             return false;
     }
+    return false;
 }
 
 // Final per-bot search order: usable rows (verdict ok) first across all

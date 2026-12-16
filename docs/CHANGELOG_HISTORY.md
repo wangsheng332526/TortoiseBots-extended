@@ -8,6 +8,51 @@ tags: [changelog, history, imports]
 
 # TortoiseBots-Extended — Change & Import History
 
+## 2026-12-16 - Guild order search fallback
+
+- Guild order search rejects an unrecognized order type with a defined result. The existing Farm, Buy, Craft, and Enchant rules are preserved. The subsequent VMaNGOS Release x64 build linked both executables without this C4715 warning. Both deployed binaries passed the version check.
+
+## 2026-12-16 - Responsive bot movement fixes
+
+- Navmesh correction now preserves the requested position if a mesh is unavailable or the nearest-point lookup fails. Successful results retain the existing ground filters and coordinate mapping. Source adapted from T-imothy `7c3405b4`.
+- Taxi handoff now selects an interactable flight master that serves the planned departure node. It uses the existing nearby NPC list and preserves fare handling and the existing taxi options. Source adapted from Shyalya `9fa86b4d`.
+- Combat reach actions now use the angle relative to the target and reuse it during an active chase at the same requested distance. The existing movement timing and chase overrides still apply. Source adapted from ileboi `3df725109`.
+- Read-only VMaNGOS migration preflight matched the source and converted world fingerprints. Seven port contract tests passed. The integrated VMaNGOS Release x64 build of `mangosd` and `realmd` compiled and linked successfully with static TortoiseBots and 17 other static modules. Both deployed binaries passed CLI smoke checks. The build reported an existing missing return warning in `runtime/GuildOrderSearchPolicy.h:118`. Neither live database nor in-game behavior was exercised.
+
+## 2026-12-16 - PlayerBots donor audit and outstanding local work
+
+- Started a source-only audit of the T-imothy, Shyalya, and ileboi PlayerBots modules. The [master plan](PLANS.md#playerbots-donor-audit) contains donor snapshots, findings, and acceptance checks.
+- Completed the Agy2 source review. It chiefly identified safeguards already in Extended. The independently checked Shyalya taxi handoff proposal remains in the master plan.
+- Completed the Agy1 T-imothy source review. Recorded navmesh, cache ownership, banner throttling, and gameplay proposals in the master plan.
+- Completed the Agy3 ileboi source review and consolidated all three reviews in the master plan. Recorded movement, priest progression, and opt-in combat proposals. The audit changed documentation only.
+- Repaired the front matter in this file and the master plan.
+- The checkout also carries local realm guidance in `AGENTS.md` and a shipped log-level value of 1 in `conf/tortoise_bots.conf.dist`. The template still labels level 2 as the default. These pending edits predate the audit.
+- Evidence for the audit is source review and documentation validation. Build, deployment, database, and in-game evidence remain pending.
+
+### Turtle VMaNGOS port commit ledger
+
+This ledger covers the port series through audit baseline `c0f7fc690`. Detailed change entries continue below. For subsequent work, record each commit and its player or operator impact here, with the corresponding plan and verification state when applicable.
+
+- `c0f7fc690` (2026-12-16) build(cmake): remove duplicate BotCommandContext.cpp and stale include paths (M8)
+- `90c371b68` (2026-12-16) fix(bots): BotWorkerPool safety, leak fixes, mail DB transactions, and Auto Shot guard
+- `2fbd4e51f` (2026-12-15) docs: record ComfyCraft audit fixes and donor attributions
+- `26026e697` (2026-12-15) fix(sql): add default Warrior and Rogue ranged DPS weightscales
+- `6dc3f19b3` (2026-12-15) fix(gear): reject ARMOR_MISC items with weapon inventory slots
+- `fe5803d9b` (2026-12-15) fix(spells): narrow per-effect immunity check to single-target damage/DoTs
+- `c4b5b1328` (2026-12-15) fix(movement): guard Warrior Charge spline against movement overrides
+- `67b2b1a53` (2026-12-15) fix(cmake): isolate mod_tortoisebots static target from shared modules
+- `cca0ad501` (2026-12-15) docs: add unified PLANS.md tracker and update manifest
+- `b404b9ab5` (2026-12-15) docs(agents): enforce vmangos-test-builds as exclusive test build root
+- `aa9882a78` (2026-12-15) fix(ai): qualify RtiTargetValue::Calculate() in CalculateFocus to prevent stack overflow
+- `c17d7661f` (2026-12-15) fix(vmangos): register staged character migrations in module_migrations ledger
+- `57020af60` (2026-12-15) feat: emit OnBotLogin and OnBotLogout ScriptMgr hooks for module integration
+- `43792cce6` (2026-12-14) fix(vmangos-port): align remaining SQL columns and namespace BG paths
+- `9f72b2d28` (2026-12-14) Add WorkerPool/TravelWorkers conf options and thread-safety locks
+- `e4cc50a8e` (2026-12-14) Port PlayerbotAI features, runtime optimizations, and changelog history
+- `6c8dcba19` (2026-12-14) Fix VMaNGOS SQL column names in runtime and playerbot queries
+- `399834bc1` (2026-12-14) Update TortoiseBots for VMaNGOS core and enable playerbots by default
+- `c2dcae73a` (2026-12-14) feat(vmangos-port): port TortoiseBots Extended to Turtle VMaNGOS core
+
 > **Read-Only Reference Flag:** `C:\Users\Admin\AntigravityProfiles\Projects Twow\Turtle wow core\tortoise-wow-original-dev` is strictly read-only. All Turtle WoW custom spells, talents, items, and policies (`PetSpellRankPolicy.h`, `CcMarkHoldPolicy.h`, `Polymorph: Turtle`/`Pig`, etc.) were preserved untouched.
 
 ---
