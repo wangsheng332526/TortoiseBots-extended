@@ -8,6 +8,10 @@ tags: [changelog, history, imports]
 
 # TortoiseBots-Extended — Change & Import History
 
+## 2026-12-16 - Focused commit history
+
+- Updated `AGENTS.md` to keep independent changes in separate commits and preserve donor provenance.
+
 ## 2026-12-16 - Basic module logging by default
 
 - The configuration template and runtime fallback use log level 1 (Basic). Explicitly configured levels continue to apply.
