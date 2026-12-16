@@ -62,6 +62,7 @@ Record the issue, donor commit where applicable, and verification evidence for e
 | **Stage C** — TortoiseBots Performance & Zero-Alloc | **DONE** | `TortoiseBots-extended` (Items 14–20) | Applied, built, and deployed (`c17d7661f`) |
 | **Stage D** — TortoiseBots Build Isolation & CMake Hygiene | **DONE** | `TortoiseBots-extended` (`C1`, `M8` DONE) | `C1` & `M8` fixed (`2026-12-16`) |
 | **Stage E** — ComfyCraft Audit Fixes | **DONE** | `TortoiseBots-extended` (Items 23–26) | Code, SQL, docs & preflight verified (`2026-12-15`) |
+| **Stage F** — Database Save & Cleanup Reliability | **IN PROGRESS** | `TortoiseBots-extended` + `core` (`Stage 1–2` **DONE**; `Stage 3` **PLANNED**) | `aiplayerbot.conf.dist.in` pacing (`1000` / `10`) & `PlayerbotFactory.cpp` serialization built (`2026-12-16`); `Stage 4` removed |
 
 ---
 
@@ -107,3 +108,18 @@ Record the issue, donor commit where applicable, and verification evidence for e
 26. **Equipment candidates and wand policy (`RandomItemMgr.cpp`, `WandPolicy.h`; gear donor `f96226e`):**
     - **Verified & Fixed:** Exclude `ITEM_CLASS_ARMOR` + `ITEM_SUBCLASS_ARMOR_MISC` items with weapon `InventoryType` (`INVTYPE_WEAPON`, `INVTYPE_2HWEAPON`, `INVTYPE_WEAPONMAINHAND`, `INVTYPE_WEAPONOFFHAND`, e.g. item `7009`) in `IsRandomGearCandidate()`, `CanEquipItemNew()`, and persisted `BuildEquipCache()` load (using `sObjectMgr.GetItemPrototype(itemId)` so missing-prototype rows and deliberate `INVTYPE_HOLDABLE`/shields are preserved).
     - **Evaluated & Already Covered:** Reactive wand stop for urgent heals is already handled by `WandPolicy.h` (`HealerWandAllowed`, `StopWandAction`, `ShootSleepMs`) and `PriestStrategy` (`"wand blocks cast"` / `"healer wand not allowed"` at `ACTION_CRITICAL_HEAL + 4`).
+
+---
+
+## Stage F — Database Save & Cleanup Reliability (`PLANNED`)
+
+> **Status:** Planned (`2026-12-16`). `aiplayerbot.conf.dist.in` updated (`RandomBotUpdateInterval = 1000`, `RandomBotsMaxLoginsPerInterval = 10`); `Stage 4` removed.
+
+27. **Startup Bot Login Pacing (`ai/playerbot/aiplayerbot.conf.dist.in` — `DONE`):**
+    - Updated `AiPlayerbot.RandomBotUpdateInterval` from `500` to `1000` and `AiPlayerbot.RandomBotsMaxLoginsPerInterval` from `30` to `10` (capping startup bot logins at 10/sec instead of 60/sec, removing the need for Stage 4 C++ login-backpressure code).
+28. **Stage 1 — Core Connection Recovery, Transaction Guards & Spell Upsert (`core`):**
+    - Tracked in `core/docs/PLANS.md` (`Stage D / Stage 1`): `!mMysql` reconnect/null guards, `BeginTransaction()` check, `CommitTransactionDirect()` return value, worker shutdown drain, and `character_spell` upsert (`REPLACE INTO` / `ON DUPLICATE KEY UPDATE`).
+29. **Stage 2 — `PlayerbotFactory` Orphan-Item Cleanup Serialization (`TortoiseBots-extended` — `DONE 2026-12-16`):**
+    - Move `ai/playerbot/PlayerbotFactory.cpp:181-189` (`DELETE ii FROM item_instance ii LEFT JOIN character_inventory ci ...`) from unkeyed `CharacterDatabase.PExecute(...)` onto `owner_guid`'s serial queue, and exclude `mail_items` and `auction` so active mail/auction items are not deleted.
+30. **Stage 3 — Restored-Copy Verification & Transactional Storage (`core` + `characters` SQL):**
+    - Verify **Stage 1 + Stage 2 + `aiplayerbot.conf` pacing (`1000` / `10`)** on a restored DB copy under 1,000-bot load; evaluate `MyISAM` → `InnoDB` migration + `m_transactionalSchema` deadlock retry (`tortoise-wow-T-imothy-playerbots`) if full ACID rollback is needed.

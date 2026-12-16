@@ -8,6 +8,12 @@ tags: [changelog, history, imports]
 
 # TortoiseBots-Extended — Change & Import History
 
+## 2026-12-16 - Stage 2: Startup Bot Pacing & Serialized Orphan-Item Cleanup
+
+- **Startup Bot Login Pacing (`ai/playerbot/aiplayerbot.conf.dist.in`):** Updated `AiPlayerbot.RandomBotUpdateInterval` (`500` → `1000`) and `AiPlayerbot.RandomBotsMaxLoginsPerInterval` (`30` → `10`) to cap startup login bursts at 10 bots/sec.
+- **Serialized `PlayerbotFactory::PruneDuplicateEquipRows` (`ai/playerbot/PlayerbotFactory.cpp`):** Wrapped both `character_inventory` duplicate-slot cleanup and `item_instance` orphan cleanup in `CharacterDatabase.BeginTransaction(guid)` / `CommitTransaction()` under `TORTOISEBOTS_VMANGOS_HOST`, and added `LEFT JOIN mail_items` / `LEFT JOIN auction` guards (`mi.item_guid IS NULL AND a.item_guid IS NULL`) so active mail/auction items are preserved.
+- **Verification:** `git diff --check` passed; out-of-tree Release build (`mangosd.exe`, `realmd.exe`) succeeded in `vmangos-test-builds/build-tortoisebots`.
+
 ## 2026-12-16 - Focused commit history
 
 - Updated `AGENTS.md` to keep independent changes in separate commits and preserve donor provenance.
